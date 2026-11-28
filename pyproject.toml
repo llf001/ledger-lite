@@ -1,0 +1,16 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "ledger-lite"
+version = "0.1.0"
+description = "A tiny personal ledger CLI built with the Python standard library."
+requires-python = ">=3.11"
+dependencies = []
+
+[project.scripts]
+ledger = "ledger.cli:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/ledger"]
