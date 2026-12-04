@@ -1,6 +1,7 @@
 from datetime import date
 
-def month_key(d:date) -> str:
+
+def month_key(d: date) -> str:
     """返回日期的年月字符串，格式为 "YYYY-MM"。"""
-    d=d.isoformat()
-    return d[:7]
+    date_str = d.isoformat()
+    return date_str[:7]

@@ -12,9 +12,10 @@ def test_Merge_for_the_same_category():
     tx3 = Transaction(date(2025, 1, 20), Decimal("30"), "超市")
     # 2. 放进一个列表
     txs = [tx1, tx2, tx3]
-    result=summarize_by_category(txs,None)
-    assert result["吃饭"] == Decimal("30")
-    assert result["超市"] == Decimal("30")
+    result = summarize_by_category(txs, None)
+    assert result["吃饭"] == Decimal("-30")
+    assert result["超市"] == Decimal("-30")
+
 
 def test_Filter_and_summarize_by_month():
     """按月份过滤汇总"""
@@ -25,6 +26,6 @@ def test_Filter_and_summarize_by_month():
     tx4 = Transaction(date(2025, 2, 10), Decimal("20"), "吃饭")
     # 2. 放进一个列表
     txs = [tx1, tx2, tx3, tx4]
-    result=summarize_by_category(txs,"2025-01")
-    assert result["吃饭"] == Decimal("10")
-    assert result["超市"] == Decimal("40")
+    result = summarize_by_category(txs, "2025-01")
+    assert result["吃饭"] == Decimal("-10")
+    assert result["超市"] == Decimal("-40")

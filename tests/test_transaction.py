@@ -12,6 +12,7 @@ def test_describe():
     )
     assert tx.describe() == "2025-01-15 支出 32.50 餐饮"
 
+
 def test_note_defaults_to_empty():
     tx = Transaction(
         occurred_on=date(2025, 1, 15),

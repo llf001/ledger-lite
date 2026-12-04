@@ -10,6 +10,7 @@ from ledger.dates import month_key
 
 DATA_FILE = Path("ledger_data.json")
 
+
 def handle_add(args: argparse.Namespace) -> None:
     """处理 add 命令"""
     # 1. 把 args.date 变成 date 对象：date.fromisoformat(args.date)
@@ -24,7 +25,8 @@ def handle_add(args: argparse.Namespace) -> None:
         occurred_on=args.date,
         amount=args.amount,
         category=args.category,
-        note=args.note
+        kind=args.kind,
+        note=args.note,
     )
     # 4. 如果 DATA_FILE 存在，用 load_transactions 读出来；不存在就是空列表 []
     if DATA_FILE.exists():
@@ -37,11 +39,15 @@ def handle_add(args: argparse.Namespace) -> None:
     # 6. print("添加成功！")
     print("添加成功！")
 
-def filter_by_month(transactions: list[Transaction], month: str | None) -> list[Transaction]:
+
+def filter_by_month(
+    transactions: list[Transaction], month: str | None
+) -> list[Transaction]:
     """根据月份过滤账目。如果 month 为空，返回全部。"""
     if month:
         transactions = [tx for tx in transactions if month_key(tx.occurred_on) == month]
     return transactions
+
 
 def handle_list(args: argparse.Namespace) -> None:
     if not DATA_FILE.exists():
@@ -55,33 +61,32 @@ def handle_list(args: argparse.Namespace) -> None:
     for tx in filtered:
         print(tx.describe())
 
+
 def handle_summary(args: argparse.Namespace):
     if not DATA_FILE.exists():
         print("账本空空如也")
         return
     transactions = load_transactions(DATA_FILE)
-    result=summarize_by_category(transactions,args.month)
-    totalexpenditure=0
-    print(f'=== {args.month} 账单汇总 ===')
-    for key,value in result.items():
-        print(f'{key}：{format_amount(value)}')
-        totalexpenditure+=value
-    print(f'-----------------------')
-    print(f'总支出: {totalexpenditure}')
+    result = summarize_by_category(transactions, args.month)
+    print(f"==== {args.month} 账单汇总 ====")
+    print(f"----------------------------")
+    for key, value in result.items():
+        print(f"{key}: {format_amount(value)}")
 
-def summarize_by_category(transactions: list[Transaction], month: str | None = None) -> dict[str, Decimal]:
+
+def summarize_by_category(
+    transactions: list[Transaction], month: str | None = None
+) -> dict[str, Decimal]:
     """按分类汇总金额。可以指定月份。"""
-    # 用 filter_by_month 过滤数据
-    transactions=filter_by_month(transactions,month)
-    # 准备空字典 result = {}
-    result = {}
-    #   遍历过滤后的账目。对于每条账目：
-    #   如果它的分类 (tx.category) 已经在字典里，就把金额加上去；
-    #   如果不在，就把它加进字典，初始金额就是这个 tx.amount。
-    for tx in transactions:
-        if tx.category in result:
-            result[tx.category]+=tx.amount
-        else :
-            result[tx.category]=tx.amount
-    # 提示 4：最后返回这个字典
-    return result
+    filtered = filter_by_month(transactions, month)
+    # 统计每个分类的总金额
+    summary: dict[str, Decimal] = {}
+    # 遍历 filtered，按分类累加金额
+    for tx in filtered:
+        if tx.category not in summary:
+            summary[tx.category] = Decimal("0")
+        if tx.kind == "支出":
+            summary[tx.category] -= tx.amount
+        else:
+            summary[tx.category] += tx.amount
+    return summary

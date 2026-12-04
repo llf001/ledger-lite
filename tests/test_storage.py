@@ -11,6 +11,7 @@ def test_to_dict_from_dict_roundtrip():
     restored = Transaction.from_dict(tx.to_dict())
     assert restored.describe() == tx.describe()
 
+
 def test_save_and_load_file(tmp_path: Path):
     """测试 save_transactions 和 load_transactions 函数的正确性。"""
     tx = Transaction(date(2025, 1, 15), Decimal("32.5"), "餐饮", "午饭")

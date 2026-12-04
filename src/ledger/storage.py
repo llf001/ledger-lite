@@ -8,7 +8,8 @@ def save_transactions(transactions: list[Transaction], path: Path) -> None:
     data = [tx.to_dict() for tx in transactions]
     with open(path, "w", encoding="utf-8") as f:
         json.dump(data, f, ensure_ascii=False, indent=2)
-        
+
+
 def load_transactions(path: Path) -> list[Transaction]:
     """从文件读出所有账目。"""
     with open(path, encoding="utf-8") as f:
